@@ -1,6 +1,9 @@
-"""Titik awal aplikasi DompetAja. Jalankan: python main.py"""
+"""Titik awal aplikasi DompetAja.
 
-from dompetaja.ui import jalankan
+Jalanin pake: python main.py
+"""
 
-if __name__ == "__main__":
-    jalankan()
+from dompetaja.ui import jalankan  # ambil function jalankan() dari ui.py
+
+if __name__ == "__main__":  # biar cuma jalan kalo file ini yang dijalanin langsung
+    jalankan()  # buka aplikasinya

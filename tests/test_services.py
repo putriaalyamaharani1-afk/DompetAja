@@ -1,63 +1,71 @@
-"""Unit test DompetAja (tanpa UI)."""
+"""Unit test DompetAja (tanpa UI).
 
-import os
-import tempfile
-import unittest
+Cara menjalankan: python -m unittest tests.test_services -v
+"""
 
-from dompetaja import storage
-from dompetaja.services import PengelolaTransaksi, hitung_total, insertion_sort
+import os  # untuk menyusun lokasi file uji
+import tempfile  # membuat folder sementara supaya test tidak menyentuh data asli
+import unittest  # library bawaan untuk pengujian otomatis
+
+from dompetaja import storage  # modul penyimpanan yang diuji
+from dompetaja.services import PengelolaTransaksi, hitung_total, insertion_sort  # function/class yang diuji
 
 
-class TestDompetAja(unittest.TestCase):
+class TestDompetAja(unittest.TestCase):  # class pengujian; method berawalan test_ otomatis dijalankan
+    """Kumpulan test untuk pengolahan data, pencarian, dan pengurutan."""
+
     def setUp(self):
         """Dijalankan sebelum tiap test: siapkan data contoh."""
-        self.p = PengelolaTransaksi()
-        self.p.tambah("2026-11-01", "Pemasukan", "Uang saku", "Kiriman ortu", 1000000)
-        self.p.tambah("2026-11-02", "Pengeluaran", "Makan", "Nasi goreng", 15000)
-        self.p.tambah("2026-11-03", "Pengeluaran", "Transport", "Ojek", 20000)
+        self.p = PengelolaTransaksi()  # pengelola baru (kosong) untuk tiap test
+        self.p.tambah("2026-11-01", "Pemasukan", "Uang saku", "Kiriman ortu", 1000000)  # data contoh 1
+        self.p.tambah("2026-11-02", "Pengeluaran", "Makan", "Nasi goreng", 15000)  # data contoh 2
+        self.p.tambah("2026-11-03", "Pengeluaran", "Transport", "Ojek", 20000)  # data contoh 3
 
     def test_tambah_data(self):
-        self.assertEqual(len(self.p.daftar), 3)
+        self.assertEqual(len(self.p.daftar), 3)  # harus ada 3 data setelah setUp
 
     def test_jumlah_negatif_ditolak(self):
-        with self.assertRaises(ValueError):
-            self.p.tambah("2026-11-04", "Pengeluaran", "Makan", "Bakso", -5000)
+        with self.assertRaises(ValueError):  # test lulus jika ValueError muncul
+            self.p.tambah("2026-11-04", "Pengeluaran", "Makan", "Bakso", -5000)  # jumlah negatif harus ditolak
 
     def test_cari_linear(self):
-        hasil = self.p.ambil_data(kata_kunci="makan")
-        self.assertEqual(len(hasil), 1)
-        self.assertEqual(hasil[0].keterangan, "Nasi goreng")
+        hasil = self.p.ambil_data(kata_kunci="makan")  # cari kata "makan"
+        self.assertEqual(len(hasil), 1)  # hanya 1 transaksi yang cocok
+        self.assertEqual(hasil[0].keterangan, "Nasi goreng")  # dan itu adalah Nasi goreng
 
     def test_urut_jumlah_naik_dan_turun(self):
-        naik = [t.jumlah for t in self.p.ambil_data(kolom="jumlah")]
-        turun = [t.jumlah for t in self.p.ambil_data(kolom="jumlah", menurun=True)]
-        self.assertEqual(naik, [15000, 20000, 1000000])
-        self.assertEqual(turun, [1000000, 20000, 15000])
+        naik = [t.jumlah for t in self.p.ambil_data(kolom="jumlah")]  # urut naik berdasarkan jumlah
+        turun = [t.jumlah for t in self.p.ambil_data(kolom="jumlah", menurun=True)]  # urut turun
+        self.assertEqual(naik, [15000, 20000, 1000000])  # hasil naik harus sesuai
+        self.assertEqual(turun, [1000000, 20000, 15000])  # hasil turun harus sesuai
 
     def test_insertion_sort(self):
-        self.assertEqual(insertion_sort([5, 2, 9, 1]), [1, 2, 5, 9])
+        self.assertEqual(insertion_sort([5, 2, 9, 1]), [1, 2, 5, 9])  # urut naik angka biasa
+
+    def test_insertion_sort_menurun(self):
+        self.assertEqual(insertion_sort([5, 2, 9, 1], menurun=True), [9, 5, 2, 1])  # urut turun angka biasa
 
     def test_hitung_total_args(self):
-        self.assertEqual(hitung_total(10, 20, 30), 60)
+        self.assertEqual(hitung_total(10, 20, 30), 60)  # *args menerima 3 angka
 
     def test_filter_kwargs_dan_saldo(self):
-        hasil = self.p.filter_data(jenis="Pengeluaran")
-        self.assertEqual(len(hasil), 2)
-        self.assertEqual(self.p.saldo(), 1000000 - 35000)
+        hasil = self.p.filter_data(jenis="Pengeluaran")  # **kwargs: filter jenis pengeluaran
+        self.assertEqual(len(hasil), 2)  # ada 2 pengeluaran
+        self.assertEqual(self.p.saldo(), 1000000 - 35000)  # saldo = pemasukan - pengeluaran
 
     def test_simpan_dan_muat_file(self):
-        folder = tempfile.mkdtemp()
-        file_uji = os.path.join(folder, "uji.csv")
-        storage.simpan_data(self.p.daftar, file_uji)
-        self.assertEqual(len(storage.muat_data(file_uji)), 3)
+        folder = tempfile.mkdtemp()  # buat folder sementara
+        file_uji = os.path.join(folder, "uji.csv")  # lokasi file uji
+        storage.simpan_data(self.p.daftar, file_uji)  # simpan data ke file uji
+        self.assertEqual(len(storage.muat_data(file_uji)), 3)  # saat dimuat lagi harus ada 3 data
 
     def test_jumlah_format_titik_diterima(self):
-        self.p.tambah("2026-11-05", "Pemasukan", "Gaji", "Freelance", "500.000")
-        self.assertEqual(self.p.daftar[-1].jumlah, 500000)
+        self.p.tambah("2026-11-05", "Pemasukan", "Gaji", "Freelance", "500.000")  # jumlah ditulis pakai titik
+        self.assertEqual(self.p.daftar[-1].jumlah, 500000)  # harus terbaca sebagai 500000
 
     def test_file_hilang_tidak_crash(self):
-        self.assertEqual(storage.muat_data("tidak_ada.csv"), [])
+        self.assertEqual(storage.muat_data("tidak_ada.csv"), [])  # file tidak ada -> list kosong, tidak crash
 
 
-if __name__ == "__main__":
-    unittest.main()
+if __name__ == "__main__":  # hanya jalan jika file dijalankan langsung
+    unittest.main()  # jalankan semua test di file ini
