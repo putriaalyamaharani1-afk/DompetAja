@@ -1,39 +1,39 @@
 """Modul validasi: memeriksa input sebelum data disimpan."""
 
-from datetime import datetime  # library bawaan untuk tanggal; dipakai strptime() untuk cek format tanggal
+from datetime import datetime  # library untuk tanggal; dipakai strptime() untuk memeriksa format tanggal
 
-JENIS_PEMASUKAN = "Pemasukan"  # konstanta: teks jenis pemasukan (ditulis sekali, dipakai di banyak file)
-JENIS_PENGELUARAN = "Pengeluaran"  # konstanta: teks jenis pengeluaran
-JENIS_VALID = (JENIS_PEMASUKAN, JENIS_PENGELUARAN)  # tuple berisi jenis yang diperbolehkan
+JENIS_PEMASUKAN = "Pemasukan"  # konstanta jenis pemasukan, ditulis satu kali agar tidak salah ketik
+JENIS_PENGELUARAN = "Pengeluaran"  # konstanta jenis pengeluaran
+JENIS_VALID = (JENIS_PEMASUKAN, JENIS_PENGELUARAN)  # jenis transaksi yang diperbolehkan
 FORMAT_TANGGAL = "%Y-%m-%d"  # format tanggal: tahun-bulan-hari
 
 
 def validasi_transaksi(tanggal, jenis, kategori, keterangan, jumlah):
     """Memeriksa input transaksi.
 
-    Jika ada yang salah, function ini memicu ValueError (pakai raise).
-    Jika semua benar, function mengembalikan jumlah dalam bentuk int.
+    Jika ada input yang salah, function memicu ValueError menggunakan raise.
+    Jika semua input benar, function mengembalikan jumlah bertipe int.
     """
-    if not tanggal.strip():  # strip() membuang spasi; hasil kosong berarti tanggal tidak diisi
-        raise ValueError("Tanggal wajib diisi")  # raise: memicu error secara manual
-    try:  # coba ubah teks menjadi tanggal
-        datetime.strptime(tanggal, FORMAT_TANGGAL)  # akan error jika format tanggal tidak cocok
-    except ValueError:  # tangkap error format tanggal
-        raise ValueError("Format tanggal harus YYYY-MM-DD, contoh 2026-11-19")  # ganti dengan pesan yang jelas
+    if not tanggal.strip():  # strip() menghapus spasi; hasil kosong berarti tanggal belum diisi
+        raise ValueError("Tanggal wajib diisi")  # raise digunakan untuk memicu error secara manual
+    try:  # mencoba mengubah teks menjadi tanggal
+        datetime.strptime(tanggal, FORMAT_TANGGAL)  # menimbulkan error jika format tidak sesuai
+    except ValueError:  # menangkap error format tanggal
+        raise ValueError("Format tanggal harus YYYY-MM-DD, contoh 2026-11-19")  # menampilkan pesan yang jelas
 
-    if jenis not in JENIS_VALID:  # jenis harus salah satu dari Pemasukan / Pengeluaran
-        raise ValueError("Jenis harus Pemasukan atau Pengeluaran")  # tolak jika bukan
+    if jenis not in JENIS_VALID:  # jenis harus Pemasukan atau Pengeluaran
+        raise ValueError("Jenis harus Pemasukan atau Pengeluaran")  # menolak jenis yang tidak dikenal
 
     if not kategori.strip():  # kategori tidak boleh kosong
-        raise ValueError("Kategori wajib diisi")  # tolak jika kosong
+        raise ValueError("Kategori wajib diisi")  # menolak kategori kosong
 
-    try:  # coba ubah jumlah menjadi angka
-        bersih = str(jumlah).replace("Rp", "").replace(".", "")  # buang tulisan "Rp" dan titik ribuan
-        bersih = bersih.replace(",", "").strip()  # buang koma dan spasi di pinggir
-        jumlah = int(bersih)  # ubah teks menjadi bilangan bulat (int)
-    except (TypeError, ValueError):  # tangkap jika bukan angka
-        raise ValueError("Jumlah harus berupa angka")  # tolak dengan pesan jelas
-    if jumlah <= 0:  # jumlah harus lebih dari 0 (tidak boleh nol/negatif)
-        raise ValueError("Jumlah harus lebih dari 0")  # tolak jumlah tidak valid
+    try:  # mencoba mengubah jumlah menjadi angka
+        bersih = str(jumlah).replace("Rp", "").replace(".", "")  # menghapus tulisan Rp dan titik pemisah ribuan
+        bersih = bersih.replace(",", "").strip()  # menghapus koma dan spasi
+        jumlah = int(bersih)  # mengubah teks menjadi bilangan bulat
+    except (TypeError, ValueError):  # menangkap error jika bukan angka
+        raise ValueError("Jumlah harus berupa angka")  # menolak jumlah yang bukan angka
+    if jumlah <= 0:  # jumlah harus lebih dari 0
+        raise ValueError("Jumlah harus lebih dari 0")  # menolak nilai nol atau negatif
 
-    return jumlah  # semua benar: kembalikan jumlah dalam bentuk int
+    return jumlah  # mengembalikan jumlah yang sudah valid
