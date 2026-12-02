@@ -17,5 +17,3 @@ Tabel Refactoring No Bagian yang diperbaiki Teknik refactoring Alasan 1 insertio
 3 total_pemasukan() dan total_pengeluaran(): kode hampir sama Remove Duplicate Code menjadi satu total(jenis) Menghilangkan pengulangan; aturan hitung total hanya ada di satu tempat
 
 4 Teks "Pemasukan" dan "Pengeluaran" ditulis berulang di banyak file Replace Magic String dengan konstanta JENIS_PEMASUKAN, JENIS_PENGELUARAN di validasi.py Mencegah salah ketik dan mempermudah perubahan nama jenis
-
-5 tambah_data() dan hapus_data() di ui.py: kode simpan + refresh tabel ditulis dua kali Extract Function menjadi simpan_dan_refresh() Kode lebih ringkas dan tidak duplikat

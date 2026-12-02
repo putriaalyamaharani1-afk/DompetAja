@@ -1,0 +1,11 @@
+LAPORAN KEUANGAN DOMPETAJA
+==============================
+Total Pemasukan   : Rp 300.000
+Total Pengeluaran : Rp 104.000
+Saldo             : Rp 196.000
+
+Rekap Pengeluaran per Kategori:
+- skincare: Rp 38.000
+- makanan: Rp 17.000
+- kebutuhan bulanan: Rp 38.000
+- obat obatan: Rp 11.000
